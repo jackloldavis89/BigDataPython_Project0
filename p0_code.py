@@ -1,23 +1,46 @@
 import csv
+import io
+from cryptography.fernet import Fernet
 
 users = []
+try:
+    with open('bank.key', 'rb') as keyFile:
+        key = keyFile.read()
+        fernet = Fernet(key)
+    print("Key file found!")
+except:
+    print("No key file! Exiting...")
+    exit()
 
 #load all users into a list
 def load_user_data(filename):
+    #decrypt
+    print("Decrypting...")
+    with open(filename, 'rb') as csvfile:
+        encrypted = csvfile.read()
+    decrypted = fernet.decrypt(encrypted)
+    csvfile = io.StringIO(decrypted.decode('utf-8'))
+    #load
     print("Loading...")
-    with open(filename, newline='') as csvfile:
-        data = csv.DictReader(csvfile)
-        for row in data:
-            users.append(row)
+    data = csv.DictReader(csvfile)
+    for row in data:
+        users.append(row)
 
 #save all users to a csv
 def save_user_data(filename):
+    #save
     print("Saving...")
-    with open(filename, 'w', newline='', encoding='utf-8') as csvfile:
-        writer = csv.writer(csvfile)
-        writer.writerow(["username", "password", "balance"])
-        for user in users:
-            writer.writerow([user["username"], user["password"], user['balance']])
+    csvfile = io.StringIO()
+    writer = csv.writer(csvfile)
+    writer.writerow(["username", "password", "balance"])
+    for user in users:
+        writer.writerow([user["username"], user["password"], user['balance']])
+    #encrypt
+    print("Encrypting...")
+    csv_b = csvfile.getvalue().encode("utf-8")
+    encrypted = fernet.encrypt(csv_b)
+    with open(filename, 'wb') as csvfile:
+        csvfile.write(encrypted)
 
 #attempt to find user using username and password
 def login(username, password):
@@ -66,7 +89,7 @@ if __name__ == "__main__":
     #set database file and load from it
     db_file = 'users.csv'
     load_user_data(db_file)
-    print(users)
+    #print(users)
     #set current user and prompt for registration or login, keep prompting until valid user is found
     currentUser = -1
     while(currentUser == -1):

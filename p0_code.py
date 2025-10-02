@@ -1,6 +1,7 @@
 import csv
 import io
 from cryptography.fernet import Fernet
+from getpass import getpass
 
 users = []
 try:
@@ -54,7 +55,13 @@ def login(username, password):
 def register(filename):
     print("Register a new account...")
     username = input("Username: ")
-    password = input("Password: ")
+    password = ""
+    confirm_password = "*"
+    while password != confirm_password:
+        password = getpass()
+        confirm_password = getpass()
+        if password != confirm_password:
+            print("Passwords do not match!")
     #if user does not already exist
     if login(username, password) == -1:
         users.append({'username':username,'password':password,'balance':0})
@@ -98,7 +105,7 @@ if __name__ == "__main__":
                 currentUser = register(db_file)
             elif(register_or_login.lower() == 'l'):
                 username = input("Username: ")
-                password = input("Password: ")
+                password = getpass()
                 currentUser = login(username, password)
                 if currentUser == -1:
                     print("Login failure!")

@@ -55,17 +55,17 @@ def login(username, password):
 def register(filename):
     print("Register a new account...")
     username = input("Username: ")
-    password = ""
-    confirm_password = "*"
-    while password != confirm_password:
+    while True:
         password = getpass()
         confirm_password = getpass()
         if password != confirm_password:
             print("Passwords do not match!")
+        else:
+            break
     #if user does not already exist
     if login(username, password) == -1:
         users.append({'username':username,'password':password,'balance':0})
-        print("Registration success!")
+        print("Registration successful!")
         save_user_data(filename)
         return len(users) - 1
     else:
@@ -110,8 +110,9 @@ if __name__ == "__main__":
                 if currentUser == -1:
                     print("Login failure!")
                 else:
-                    print(f"Login successful! Welcome back {users[currentUser]['username']}")
+                    print("Login successful!")
     #set current prompt for banking, keep prompting until exit, on exit save to database file
+    print(f"Welcome {users[currentUser]['username']}")
     currentPrompt = ''
     while(currentPrompt.lower() != 'e'):
         currentPrompt = input(f"Deposit(d) or Withdrawl(w) out of current balance ${users[currentUser]['balance']}, or Exit and save(e): ")
